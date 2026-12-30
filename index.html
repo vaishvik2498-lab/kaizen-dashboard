@@ -53,31 +53,39 @@ tr{animation:in .4s calc(var(--i,0)*40ms) both}
 @keyframes in{from{opacity:0;transform:translateY(10px)}}@keyframes grow{from{width:0}}@keyframes rise{from{height:0}}@keyframes draw{from{stroke-dashoffset:1}}
 @keyframes morph{50%{border-radius:55% 45% 45% 55%/45% 55% 45% 55%;transform:translateY(-6px)}}@keyframes spin{from{opacity:0;transform:rotate(-180deg) scale(.7)}}@keyframes shift{to{background-position:100% 100%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#banner{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin-top:16px;padding:16px 22px;border-radius:22px;color:#141414;font-size:17px}#banner b{font-size:24px}
+.winners{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:8px 0 18px}
+.winners div{background:var(--soft);border-radius:18px;padding:14px;color:var(--mut);animation:in .5s calc(var(--i)*120ms) both}
+.winners strong,.winners b,.winners small{display:block;color:var(--ink)}.winners strong{margin-top:8px}.winners b{font-size:34px}
+.winners div:first-child{background:linear-gradient(135deg,#ffe08a,#fbb584)}.winners div:first-child,.winners div:first-child *{color:#141414}
+@media(max-width:700px){.winners{grid-template-columns:1fr 1fr}}
+.tv main{max-width:none}.tv nav,.tv label,.tv #title,.tv .card button.pill{display:none}.tv .grid{display:block}.tv .card{display:none}.tv .card.live{display:block;width:960px;margin:16px auto}.tv .scroll{overflow:visible}
 </style></head><body><main>
 <header><b style="font-size:18px">Gunnebo Kaizen</b>
-<nav><a class="pill on" href="#overview">Overview</a><a class="pill" href="#departments">Departments</a><a class="pill" href="#monthly">Monthly</a><a class="pill" href="#sqdcep">SQDCEP</a><a class="pill" href="#explorer">Explorer</a><a class="pill" href="#performers">Top performers</a><a class="pill" href="#company">Engagement</a></nav>
-<div class="row"><label class="pill on">Upload Excel<input id="file" type="file" accept=".xlsx,.xls,.xlsm" hidden></label><button class="pill" id="theme">Light / dark</button></div></header>
-<div class="head"><div><h1>Kaizen overview</h1><p id="status" role="status"></p></div><select id="dept" aria-label="Department"></select></div>
+<nav><a class="pill on" href="#overview">Overview</a><a class="pill" href="#departments">Departments</a><a class="pill" href="#monthly">Monthly</a><a class="pill" href="#sqdcep">SQDCEP</a><a class="pill" href="#explorer">Explorer</a><a class="pill" href="#performers">Most Kaizens</a><a class="pill" href="#company">Engagement</a></nav>
+<div class="row"><label class="pill on">Upload Excel<input id="file" type="file" accept=".xlsx,.xls,.xlsm" hidden></label><button class="pill" id="tv">TV mode</button><button class="pill" id="theme">Light / dark</button></div></header>
+<div id="banner"><b id="month"></b><span id="slogan" contenteditable="true">Small ideas, big improvements</span></div>
+<div class="head" id="title"><div><h1>Kaizen overview</h1><p id="status" role="status"></p></div><select id="dept" aria-label="Department"></select></div>
 <div id="warn"></div>
 <div class="grid">
 <section class="card" id="overview"><h2>Total Kaizens</h2><div class="orb"><div><b id="total">0</b><br><span id="unit">Kaizens</span></div></div><div id="stats"></div></section>
-<section class="card" id="sqdcep"><h2>SQDCEP categories</h2><div class="donut" id="donut"><div><b id="tags">0</b>category tags</div></div><div id="legend"></div></section>
+<section class="card" id="sqdcep"><h2>SQDCEP categories</h2><p><span id="tags">0</span> category tags from <span id="listN">0</span> listed kaizens</p><div class="donut" id="donut"></div><div id="legend"></div></section>
 <section class="card hero"><h2 id="heroLabel">Leading department</h2><div><h3 id="heroName"></h3><b id="heroNum">0</b><br>Kaizens</div><span id="heroNote"></span></section>
-<section class="card wide" id="departments"><div class="head"><h2 id="rankTitle">Department ranking</h2><div class="row"><button class="pill on" data-src="reg">Kaizen list</button><button class="pill" data-src="sum">Summary sheet</button></div></div><div id="rank"></div></section>
+<section class="card wide" id="departments"><div class="head"><h2 id="rankTitle">Department ranking</h2><div class="row"><button class="pill on" data-src="mon">This year</button><button class="pill" data-src="reg">Kaizen list</button><button class="pill" data-src="sum">Summary sheet</button></div></div><div id="rank"></div></section>
 <section class="card" id="monthly"><h2>Monthly trend</h2><div id="months"></div></section>
 <section class="card full" id="explorer"><h2>Kaizen explorer</h2><div class="scroll" id="matrix"></div></section>
-<section class="card full" id="performers"><div class="head"><h2>Top performers</h2><div class="row"><button class="pill" data-q="0">Q1</button><button class="pill" data-q="1">Q2</button><button class="pill" data-q="2">Q3</button><button class="pill" data-q="3">Q4</button></div></div><div class="two" id="boards"></div></section>
+<section class="card full" id="performers"><h2>Most Kaizens submitted by</h2><div id="boards"></div></section>
 <section class="card full" id="company"><h2>Company engagement</h2><div id="co"></div></section>
-<section class="card full"><h2>Department engagement (employees per month)</h2><div class="scroll" id="eng"></div></section>
+<section class="card full" id="deng"><h2>Department engagement (employees per month)</h2><div class="scroll" id="eng"></div></section>
 </div></main>
 <script>
 const CAT=['Safety','Quality','Delivery','Cost','Environment','People'],COL=['#f0607a','#b49af5','#8ec5fc','#fbb584','#7fd6a8','#f5b8d8'],MN='jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
-let reg=[],sum=[],src='reg',cat=null,emp=[],co=[],eng=[],q=null;
+let reg=[],sum=[],src='mon',cat=null,kz=[],emp=[],co=[],eng=[],q=null;
 const $=s=>document.querySelector(s),key=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,''),esc=s=>String(s).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`),add=a=>a.reduce((x,y)=>x+y,0);
 const month=v=>{if(v instanceof Date)return new Date(+v+432e5).getUTCMonth();const i=MN.indexOf(String(v??'').trim().slice(0,3).toLowerCase());return i<0?null:i};
 function count(el,to){let t0;requestAnimationFrame(function f(t){t0??=t;const p=Math.min((t-t0)/600,1);el.textContent=Math.round(to*p);if(p<1)requestAnimationFrame(f)})}
 function parse(wb){
-  const R=[],S=[],E=[],C=[],G=[];
+  const R=[],S=[],E=[],C=[],G=[],T=[];
   for(const n of wb.SheetNames){
     const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''});
     for(let i=0;i<rows.length;i++){
@@ -88,34 +96,36 @@ function parse(wb){
       const isEmp=nm>=0&&mc.length>2,isEng=dm>=0&&mc.length>2,isCo=rec>=0,isReg=di>=0&&ci.every(x=>x>=0),isSum=di>=0&&ni>=0;
       if(!(isEmp||isEng||isCo||isReg||isSum))continue;
       const tar=at(x=>x.startsWith('target')),cum=at(x=>x.startsWith('cum')&&x.includes('engagein')),base=at(x=>x.startsWith('cum')&&x.endsWith('month')),dep=Math.max(0,at(x=>x.includes('deployment')));
+      const tab=isEng&&!isEmp?{eng:/engage/i.test(n+' '+rows.slice(0,i).join(' ')),rows:[]}:null;if(tab)T.push(tab);
       const year=r=>{const a=Array(12).fill(0);mc.forEach(([m,j])=>a[m]=+r[j]||0);return a};
       for(const r of rows.slice(i+1)){
         if(isCo){const m=r.map(month).find(x=>x!==null);if(m!==undefined&&+r[rec]>0)C.push({m,rec:+r[rec],tar:+r[tar]||0,cum:+r[cum]||0,base:+r[base]||0});continue}
         const name=String(r[isEmp?nm:isEng?dm:di]??'').trim();
         if(!name||/total/i.test(name))continue;
         if(isEmp)E.push({name,d:String(r[dep]),m:year(r)});
-        else if(isEng)G.push({name,m:year(r)});
+        else if(tab)tab.rows.push({name,m:year(r)});
         else if(isReg)R.push({name:name.replace(/\s*-\s*\d+$/,''),c:ci.map(x=>+r[x]>0?1:0),m:month(r[mi])});
         else S.push({name,n:+r[ni]||0});
       }
       break;
     }
   }
-  return [R,S,E,C,G];
+  const K=[];
+  for(const t of T){const exact=C.length&&C.every(c=>add(t.rows.map(r=>r.m[c.m]))===c.rec);(exact||!t.eng?K:G).push(...t.rows)}
+  return [R,S,E,C,G,K];
 }
 function sample(){
   [14,22,9,17,6].forEach((n,i)=>{const name='Sample dept '+'ABCDE'[i];sum.push({name,n});for(let j=0;j<n;j++)reg.push({name,c:CAT.map((_,k)=>(i+j*3+k*5)%7<3?1:0),m:null})});
   for(let i=1;i<=12;i++)emp.push({name:'Sample person '+i,d:'Sample dept '+'ABCDE'[i%5],m:MN.map((_,k)=>k<9?(i*3+k*i)%8:0)});
   let cum=0;for(let m=0;m<11;m++){cum+=m?6:20;co.push({m,rec:60+(m*37)%70,tar:100,cum,base:100})}
   eng=[...'ABCDE'].map((d,i)=>({name:'Sample dept '+d,m:MN.map((_,k)=>(i*5+k*7)%23)}));
+  kz=[...'ABCDE'].map((d,i)=>({name:'Sample dept '+d,m:MN.map((_,k)=>k<11?(i*3+k*5)%17:0)}));co.forEach(c=>c.rec=add(kz.map(d=>d.m[c.m])));
 }
 function extras(pick){
-  let last=-1;emp.forEach(e=>e.m.forEach((v,i)=>{if(v&&i>last)last=i}));
-  const qi=q??Math.max(0,Math.floor(last/3));
-  const board=(title,val)=>{const l=emp.filter(e=>!pick||key(e.d).startsWith(pick)).map(e=>[e.name,val(e)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10);
-    return `<div><h2>${title}</h2>${l.length?`<ol>${l.map(([n,v],i)=>`<li style="--i:${i};--w:${v/l[0][1]*100}%"><em>${l.findIndex(x=>x[1]===v)+1}</em>${esc(n)}<b>${v}</b></li>`).join('')}</ol>`:'<p>No entries yet.</p>'}</div>`};
-  $('#boards').innerHTML=board('Overall',e=>add(e.m))+board(`Q${qi+1} (${['Jan–Mar','Apr–Jun','Jul–Sep','Oct–Dec'][qi]})`,e=>add(e.m.slice(qi*3,qi*3+3)));
-  document.querySelectorAll('[data-q]').forEach(b=>b.classList.toggle('on',+b.dataset.q===qi));
+  const Q=['Overall','Q1 Jan–Mar','Q2 Apr–Jun','Q3 Jul–Sep','Q4 Oct–Dec'],sumQ=(m,i)=>add(i?m.slice(i*3-3,i*3):m);
+  const win=(title,list)=>`<h2>${title}</h2><div class="winners">${Q.map((t,i)=>{const l=list.map(e=>[e.name,sumQ(e.m,i)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),top=l[0],tie=top?l.filter(x=>x[1]===top[1]).length-1:0;
+    return `<div style="--i:${i}">${t}<strong>${top?esc(top[0]):'No entries yet'}</strong><b>${top?top[1]:'—'}</b>${tie?`<small>Tied with ${tie} more</small>`:''}</div>`}).join('')}</div>`;
+  $('#boards').innerHTML=win('Employee',emp.filter(e=>!pick||key(e.d).startsWith(pick)))+win('Department',kz);
   const c=co[co.length-1];
   if(c){
     const rec=add(co.map(d=>d.rec)),tar=add(co.map(d=>d.tar)),pct=d=>d.base?Math.round(d.cum/d.base*100):0,x=i=>30+i*600/Math.max(1,co.length-1),y=p=>135-p*1.1;
@@ -127,29 +137,31 @@ function extras(pick){
     const top=Math.max(...co.flatMap(d=>[d.rec,d.tar]));
     $('#months').innerHTML=`<div class="months">${co.map(d=>`<div title="Target ${d.tar}">${d.rec}<i class="${d.rec<d.tar?'miss':'hit'}" style="height:${d.rec/top*140}px"></i>${MN[d.m]}</div>`).join('')}</div><p>Company-wide. Green met the target.</p>`;
   }
+  if(kz.length&&(pick||!co.length)){const v=MN.map((_,i)=>add(kz.filter(d=>!pick||key(d.name)===pick).map(d=>d.m[i]))),top=Math.max(1,...v);$('#months').innerHTML=`<div class="months">${v.map((n,i)=>`<div>${n||''}<i style="height:${n/top*140}px"></i>${MN[i]}</div>`).join('')}</div>`}
+  $('#listN').textContent=reg.filter(r=>!pick||key(r.name)===pick).length;
 }
-function names(){const m=new Map();[...sum,...reg,...eng].forEach(x=>m.has(key(x.name))||m.set(key(x.name),x.name));return m}
+function names(){const m=new Map();[...kz,...sum,...reg,...eng].forEach(x=>m.has(key(x.name))||m.set(key(x.name),x.name));return m}
 function fill(){$('#dept').innerHTML='<option value="">All departments</option>'+[...names()].map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('')}
 function render(){
-  if(!reg.length)src='sum';if(!sum.length)src='reg';
+  if(src==='mon'&&!kz.length)src='reg';if(src==='reg'&&!reg.length)src=kz.length?'mon':'sum';if(src==='sum'&&!sum.length)src=kz.length?'mon':'reg';
   const pick=$('#dept').value;
-  const all=[...names()].map(([k,name])=>{const rs=reg.filter(r=>key(r.name)===k);return{k,name,reg:rs.length,sum:add(sum.filter(s=>key(s.name)===k).map(s=>s.n)),c:CAT.map((_,i)=>add(rs.map(r=>r.c[i])))}});
+  const all=[...names()].map(([k,name])=>{const rs=reg.filter(r=>key(r.name)===k);return{k,name,reg:rs.length,sum:add(sum.filter(s=>key(s.name)===k).map(s=>s.n)),ytd:add(kz.filter(s=>key(s.name)===k).flatMap(s=>s.m)),c:CAT.map((_,i)=>add(rs.map(r=>r.c[i])))}});
   const shown=all.filter(d=>!pick||d.k===pick),rows=reg.filter(r=>!pick||key(r.name)===pick);
   const cats=CAT.map((_,i)=>add(rows.map(r=>r.c[i]))),tags=add(cats);
   const tReg=add(shown.map(d=>d.reg)),tSum=add(shown.map(d=>d.sum));
-  const useYtd=co.length&&!pick;count($('#total'),useYtd?add(co.map(d=>d.rec)):reg.length?tReg:tSum);$('#unit').textContent=useYtd?'Kaizens this year':'Kaizens';count($('#tags'),tags);
+  const useYtd=co.length&&!pick;count($('#total'),useYtd?add(co.map(d=>d.rec)):kz.length?add(shown.map(d=>d.ytd)):reg.length?tReg:tSum);$('#unit').textContent=useYtd||kz.length?'Kaizens this year':'Kaizens';count($('#tags'),tags);
   const dated=rows.filter(r=>r.m!==null),m=MN.map((_,i)=>dated.filter(r=>r.m===i).length),last=dated.length?Math.max(...dated.map(r=>r.m)):-1;
-  $('#stats').innerHTML=[['Summary sheet total',sum.length?tSum:'—'],['Kaizen list total',reg.length?tReg:'—'],['Active departments',shown.filter(d=>d.reg||d.sum).length]].map(([a,b])=>`<div class="stat">${a}<b>${b}</b></div>`).join('');
-  $('#warn').innerHTML=reg.length&&sum.length&&tReg!==tSum?`<div class="warn">The kaizen list has ${tReg} entries and the summary sheet has ${tSum}. They may cover different months.</div>`:'';
+  const mon=MN.map((_,i)=>add(kz.filter(d=>!pick||key(d.name)===pick).map(d=>d.m[i]))),lm=mon.reduce((a,v,i)=>v?i:a,-1);
+  $('#stats').innerHTML=[[lm<0?'Latest month':'Latest month ('+MN[lm]+')',lm<0?'—':mon[lm]],['Target achieved',!pick&&co.length?Math.round(add(co.map(d=>d.rec))/(add(co.map(d=>d.tar))||1)*100)+'%':'—'],['Active departments',shown.filter(d=>d.reg||d.sum||d.ytd).length]].map(([a,b])=>`<div class="stat">${a}<b>${b}</b></div>`).join('');
   let a=0;$('#donut').style.background=tags?`conic-gradient(${cats.map((v,i)=>`${COL[i]} ${a/tags*100}% ${(a+=v)/tags*100}%`)})`:'var(--soft)';
-  $('#legend').innerHTML=CAT.map((c,i)=>`<button class="leg${cat===i?' on':''}" data-cat="${i}" aria-pressed="${cat===i}"><i style="background:${COL[i]}"></i>${c}<span>${cats[i]}</span></button>`).join('');
-  const val=d=>src==='sum'?d.sum:cat===null?d.reg:d.c[cat];
+  $('#legend').innerHTML=CAT.map((c,i)=>`<button class="leg${cat===i?' on':''}" data-cat="${i}" aria-pressed="${cat===i}"><i style="background:${COL[i]}"></i>${c}<span>${cats[i]} · ${tags?Math.round(cats[i]/tags*100):0}%</span></button>`).join('');
+  const val=d=>src==='mon'?d.ytd:src==='sum'?d.sum:cat===null?d.reg:d.c[cat];
   const rank=[...shown].sort((x,y)=>val(y)-val(x)),max=Math.max(1,...all.map(val));
   $('#rankTitle').textContent=src==='reg'&&cat!==null?CAT[cat]+' Kaizens by department':'Department ranking';
   $('#rank').innerHTML=rank.map(d=>`<div class="bar"><span>${esc(d.name)}</span><div class="track"><i style="width:${val(d)/max*100}%"></i></div><b>${val(d)}</b></div>`).join('');
   const top=rank[0];$('#heroLabel').textContent=pick?'Selected department':'Leading department';
   $('#heroName').textContent=top?top.name:'—';count($('#heroNum'),top?val(top):0);
-  $('#heroNote').textContent=src==='sum'?'From the summary sheet':cat===null?'From the kaizen list':CAT[cat]+' only';
+  $('#heroNote').textContent=src==='mon'?'This year':src==='sum'?'From the summary sheet':cat===null?'From the kaizen list':CAT[cat]+' only';
   const mm=Math.max(1,...m);
   $('#months').innerHTML=dated.length?`<div class="months">${m.map((v,i)=>`<div>${v||''}<i style="height:${v/mm*140}px"></i>${MN[i]}</div>`).join('')}</div>`:'<p>No monthly data yet. Add a “Month” column (Jan, Feb…) to the kaizen list sheet.</p>';
   const cm=Math.max(1,...all.flatMap(d=>d.c));
@@ -169,14 +181,31 @@ $('#theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r
 $('#file').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   try{
-    const [R,S,E,C,G]=parse(XLSX.read(await f.arrayBuffer(),{cellDates:true}));
-    if(![R,S,E,C,G].some(a=>a.length))throw Error('no sheet with a Dept column and either S, Q, D, C, E, P or No. of Kaizen');
-    reg=R;sum=S;emp=E;co=C;eng=G;q=null;cat=null;src='reg';fill();render();
-    $('#status').textContent='Showing '+f.name+'. The data stays in this browser.'+[[R,'kaizen list'],[S,'summary'],[E,'employees'],[C,'company engagement'],[G,'department engagement']].filter(x=>!x[0].length).map(x=>' Not found: '+x[1]+'.').join('');
+    const [R,S,E,C,G,K]=parse(XLSX.read(await f.arrayBuffer(),{cellDates:true}));
+    if(![R,S,E,C,G,K].some(a=>a.length))throw Error('no sheet with a Dept column and either S, Q, D, C, E, P or No. of Kaizen');
+    reg=R;sum=S;emp=E;co=C;eng=G;q=null;cat=null;src='mon';kz=K;fill();render();
+    $('#status').textContent='Showing '+f.name+'. The data stays in this browser.'+[[R,'kaizen list'],[S,'summary'],[E,'employees'],[C,'company engagement'],[G,'department engagement'],[K,'department Kaizen counts']].filter(x=>!x[0].length).map(x=>' Not found: '+x[1]+'.').join('');
   }catch(err){$('#status').textContent='Couldn’t read the file: '+err.message}
   e.target.value='';
 };
 sample();fill();render();
 const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('seen')));document.querySelectorAll('.card').forEach(c=>io.observe(c));
 $('#status').textContent='Sample data. Upload your Excel file to see real numbers.';
+const now=new Date(),hue=now.getMonth()*30,sl=$('#slogan'),sk='slogan'+now.getMonth();
+$('#month').textContent=now.toLocaleString('en',{month:'long',year:'numeric'})+' Kaizen Campaign';
+$('#banner').style.background=`linear-gradient(120deg,hsl(${hue} 80% 82%),hsl(${hue+60} 80% 82%))`;
+try{sl.textContent=localStorage.getItem(sk)||sl.textContent}catch{}
+sl.oninput=()=>{try{localStorage.setItem(sk,sl.textContent)}catch{}};
+const SL=['overview','departments','monthly','sqdcep','performers','company','deng'];let si=0,timer;
+const isTv=()=>document.body.classList.contains('tv');
+function clearSlides(){document.querySelectorAll('.card').forEach(c=>{c.classList.remove('live');c.style.zoom=''})}
+function slide(){clearSlides();const c=$('#'+SL[si%SL.length]);c.classList.add('live','seen');c.style.zoom=Math.max(.6,Math.min((innerHeight-c.getBoundingClientRect().top-24)/c.offsetHeight,(innerWidth-48)/c.offsetWidth,2.2))}
+function tv(on){
+  document.body.classList.toggle('tv',on);$('#tv').textContent=on?'Exit TV':'TV mode';clearInterval(timer);
+  if(!on){clearSlides();return}
+  $('#dept').value='';src='mon';cat=null;render();si=0;scrollTo(0,0);slide();timer=setInterval(()=>{si++;slide()},15000);
+}
+$('#tv').onclick=()=>{const on=!isTv();tv(on);if(on)document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen()};
+document.onfullscreenchange=()=>{if(!document.fullscreenElement&&isTv())tv(false)};
+onresize=()=>{if(isTv())slide()};
 </script></body></html>
